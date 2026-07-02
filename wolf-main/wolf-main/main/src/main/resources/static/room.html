@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>等待室 - 狼人杀对局信息系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar" data-nav></header>
+<main class="shell">
+    <div class="page-head">
+        <div>
+            <h1 id="roomTitle">等待室</h1>
+            <p id="roomMeta"></p>
+        </div>
+        <div class="actions">
+            <button id="assignBtn" type="button">分配角色并开始</button>
+            <a id="gameLink" class="hidden" href="/game.html">进入控制台</a>
+        </div>
+    </div>
+    <section class="grid">
+        <div class="panel span-7">
+            <h2>成员列表</h2>
+            <div id="memberList" class="list"></div>
+        </div>
+        <div class="panel span-5">
+            <h2>我的角色</h2>
+            <div id="myRole" class="notice">对局开始后显示。</div>
+            <div class="actions">
+                <button id="refreshBtn" class="secondary" type="button">刷新</button>
+                <a id="reviewLink" class="hidden" href="/review.html">查看复盘</a>
+            </div>
+        </div>
+    </section>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/room.js"></script>
+</body>
+</html>

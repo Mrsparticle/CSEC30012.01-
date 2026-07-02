@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>对局控制台 - 狼人杀对局信息系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar" data-nav></header>
+<main class="shell">
+    <div class="page-head">
+        <div>
+            <h1 id="gameTitle">对局控制台</h1>
+            <p id="gameMeta"></p>
+        </div>
+        <div class="actions">
+            <a id="roomLink" href="/lobby.html">返回房间</a>
+            <a id="reviewLink" href="/review.html">复盘</a>
+        </div>
+    </div>
+    <section class="grid">
+        <div class="panel span-4">
+            <h2>玩家角色</h2>
+            <div id="roleList" class="list"></div>
+        </div>
+        <div class="panel span-4" id="nightPanel">
+            <h2>夜间行动</h2>
+            <form id="eventForm" class="stack">
+                <label>轮次
+                    <input name="roundNo" type="number" min="1" value="1" required>
+                </label>
+                <label>行动类型
+                    <select name="eventType">
+                        <option value="WOLF_KILL">狼人击杀</option>
+                        <option value="PROPHET_CHECK">预言家查验</option>
+                        <option value="WITCH_SAVE">女巫救人</option>
+                        <option value="WITCH_POISON">女巫毒人</option>
+                        <option value="GUARD_PROTECT">守卫守护</option>
+                        <option value="SYSTEM">系统记录</option>
+                    </select>
+                </label>
+                <label>行动者
+                    <select name="actorId" id="actorSelect"></select>
+                </label>
+                <label>目标
+                    <select name="targetId" id="targetSelect"></select>
+                </label>
+                <label>结果说明
+                    <input name="resultText" placeholder="例如 狼人击杀 3 号玩家">
+                </label>
+                <label>
+                    <span><input name="markTargetDead" type="checkbox" style="width:auto"> 标记目标出局</span>
+                </label>
+                <button type="submit">记录夜间行动</button>
+            </form>
+        </div>
+        <div class="panel span-4" id="finishPanel">
+            <h2>宣布结果</h2>
+            <form id="finishForm" class="stack">
+                <label>获胜阵营
+                    <select name="winnerCamp">
+                        <option value="">自动判断</option>
+                        <option value="好人阵营">好人阵营</option>
+                        <option value="狼人阵营">狼人阵营</option>
+                        <option value="第三方阵营">第三方阵营</option>
+                    </select>
+                </label>
+                <button type="submit">结束对局</button>
+            </form>
+            <div id="finishResult" class="notice hidden"></div>
+        </div>
+        <div class="panel span-6" id="votePanel">
+            <h2>白天投票</h2>
+            <form id="voteForm" class="stack">
+                <label>轮次
+                    <input name="roundNo" type="number" min="1" value="1" required>
+                </label>
+                <div id="voteRows" class="stack"></div>
+                <button type="submit">结算投票</button>
+            </form>
+            <div id="voteResult" class="notice hidden"></div>
+        </div>
+        <div class="panel span-6">
+            <h2>事件时间线</h2>
+            <div id="eventList" class="timeline"></div>
+        </div>
+    </section>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/game.js"></script>
+</body>
+</html>

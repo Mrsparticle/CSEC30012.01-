@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>角色模板 - 狼人杀对局信息系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar" data-nav></header>
+<main class="shell">
+    <div class="page-head">
+        <div>
+            <h1>角色模板配置</h1>
+            <p>维护对局人数、角色阵营和角色数量。</p>
+        </div>
+        <button id="newBtn" class="secondary" type="button">新建模板</button>
+    </div>
+    <section class="grid">
+        <div class="panel span-5">
+            <h2>模板列表</h2>
+            <div id="templateList" class="list"></div>
+        </div>
+        <div class="panel span-7">
+            <h2 id="formTitle">新建模板</h2>
+            <form id="templateForm" class="stack">
+                <input type="hidden" name="templateId">
+                <div class="form-grid">
+                    <label>模板名称
+                        <input name="templateName" required>
+                    </label>
+                    <label>玩家人数
+                        <input name="playerCount" type="number" min="1" required>
+                    </label>
+                </div>
+                <label>
+                    <span><input name="isPublic" type="checkbox" checked style="width:auto"> 公开模板</span>
+                </label>
+                <label>角色配置 JSON
+                    <textarea name="roleConfigJson" required></textarea>
+                </label>
+                <div class="actions">
+                    <button type="submit">保存模板</button>
+                    <button id="sampleBtn" class="secondary" type="button">填入示例</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/template.js"></script>
+</body>
+</html>

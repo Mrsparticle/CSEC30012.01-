@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员后台 - 狼人杀对局信息系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar" data-nav></header>
+<main class="shell">
+    <div class="page-head">
+        <div>
+            <h1>管理员后台</h1>
+            <p>管理用户账号、身份权限和全局统计。</p>
+        </div>
+        <button id="refreshBtn" class="secondary" type="button">刷新</button>
+    </div>
+    <section class="grid">
+        <div class="span-12 summary" id="globalSummary"></div>
+        <div class="panel span-6">
+            <h2>阵营胜率</h2>
+            <div id="campStats" class="list"></div>
+        </div>
+        <div class="panel span-6">
+            <h2>角色胜率</h2>
+            <div id="roleStats" class="list"></div>
+        </div>
+        <div class="panel span-12">
+            <h2>用户管理</h2>
+            <form id="userFilter" class="form-grid">
+                <label>关键词
+                    <input name="keyword" placeholder="用户名或昵称">
+                </label>
+                <label>角色
+                    <select name="roleType">
+                        <option value="">全部</option>
+                        <option value="PLAYER">玩家</option>
+                        <option value="JUDGE">法官</option>
+                        <option value="ADMIN">管理员</option>
+                    </select>
+                </label>
+                <label>状态
+                    <select name="accountStatus">
+                        <option value="">全部</option>
+                        <option value="ENABLED">启用</option>
+                        <option value="DISABLED">禁用</option>
+                    </select>
+                </label>
+                <div class="actions">
+                    <button type="submit">筛选</button>
+                </div>
+            </form>
+            <div style="overflow:auto; margin-top:14px">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>用户名</th>
+                        <th>昵称</th>
+                        <th>角色</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="userRows"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

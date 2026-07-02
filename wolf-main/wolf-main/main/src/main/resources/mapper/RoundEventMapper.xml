@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fdu.werewolf.dao.RoundEventDAO">
+    <resultMap id="RoundEventMap" type="com.fdu.werewolf.domain.RoundEvent">
+        <id column="event_id" property="eventId"/>
+        <result column="record_id" property="recordId"/>
+        <result column="round_no" property="roundNo"/>
+        <result column="phase" property="phase"/>
+        <result column="event_type" property="eventType"/>
+        <result column="actor_id" property="actorId"/>
+        <result column="target_id" property="targetId"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="event_payload" property="eventPayload"/>
+        <result column="result_text" property="resultText"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.fdu.werewolf.domain.RoundEvent" useGeneratedKeys="true" keyProperty="eventId">
+        INSERT INTO t_round_event (record_id, round_no, phase, event_type, actor_id, target_id, created_by, event_payload, result_text)
+        VALUES (#{recordId}, #{roundNo}, #{phase}, #{eventType}, #{actorId}, #{targetId}, #{createdBy},
+                <choose>
+                    <when test="eventPayload != null and eventPayload != ''">#{eventPayload}</when>
+                    <otherwise>NULL</otherwise>
+                </choose>,
+                #{resultText})
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO t_round_event (record_id, round_no, phase, event_type, actor_id, target_id, created_by, event_payload, result_text)
+        VALUES
+        <foreach collection="events" item="event" separator=",">
+            (#{event.recordId}, #{event.roundNo}, #{event.phase}, #{event.eventType}, #{event.actorId}, #{event.targetId},
+             #{event.createdBy},
+             <choose>
+                <when test="event.eventPayload != null and event.eventPayload != ''">#{event.eventPayload}</when>
+                <otherwise>NULL</otherwise>
+             </choose>,
+             #{event.resultText})
+        </foreach>
+    </insert>
+
+    <select id="findByRecordId" resultMap="RoundEventMap">
+        SELECT event_id, record_id, round_no, phase, event_type, actor_id, target_id, created_by,
+               CAST(event_payload AS CHAR) AS event_payload, result_text, created_at
+        FROM t_round_event
+        WHERE record_id = #{recordId}
+        ORDER BY round_no ASC, event_id ASC
+    </select>
+
+    <select id="findByRound" resultMap="RoundEventMap">
+        SELECT event_id, record_id, round_no, phase, event_type, actor_id, target_id, created_by,
+               CAST(event_payload AS CHAR) AS event_payload, result_text, created_at
+        FROM t_round_event
+        WHERE record_id = #{recordId} AND round_no = #{roundNo}
+        ORDER BY event_id ASC
+    </select>
+
+    <select id="findEventsForUser" resultMap="RoundEventMap">
+        SELECT event_id, record_id, round_no, phase, event_type, actor_id, target_id, created_by,
+               CAST(event_payload AS CHAR) AS event_payload, result_text, created_at
+        FROM t_round_event
+        WHERE record_id = #{recordId}
+          AND (actor_id = #{userId} OR target_id = #{userId} OR event_type IN ('SYSTEM', 'RESULT'))
+        ORDER BY round_no ASC, event_id ASC
+    </select>
+
+    <select id="queryVoteEvents" resultMap="RoundEventMap">
+        SELECT event_id, record_id, round_no, phase, event_type, actor_id, target_id, created_by,
+               CAST(event_payload AS CHAR) AS event_payload, result_text, created_at
+        FROM t_round_event
+        WHERE record_id = #{recordId} AND round_no = #{roundNo} AND event_type = 'VOTE'
+        ORDER BY event_id ASC
+    </select>
+</mapper>

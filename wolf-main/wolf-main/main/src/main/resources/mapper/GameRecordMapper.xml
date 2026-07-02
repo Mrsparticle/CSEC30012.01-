@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fdu.werewolf.dao.GameRecordDAO">
+    <resultMap id="GameRecordMap" type="com.fdu.werewolf.domain.GameRecord">
+        <id column="record_id" property="recordId"/>
+        <result column="room_id" property="roomId"/>
+        <result column="winner_camp" property="winnerCamp"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="record_status" property="recordStatus"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <resultMap id="RoleMap" type="com.fdu.werewolf.domain.Role">
+        <id column="role_id" property="roleId"/>
+        <result column="room_id" property="roomId"/>
+        <result column="record_id" property="recordId"/>
+        <result column="user_id" property="userId"/>
+        <result column="role_name" property="roleName"/>
+        <result column="camp_name" property="campName"/>
+        <result column="role_description" property="roleDescription"/>
+        <result column="alive" property="alive"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <resultMap id="StatusMap" type="com.fdu.werewolf.domain.PlayerGameStatus">
+        <id column="status_id" property="statusId"/>
+        <result column="record_id" property="recordId"/>
+        <result column="user_id" property="userId"/>
+        <result column="role_id" property="roleId"/>
+        <result column="alive" property="alive"/>
+        <result column="win" property="win"/>
+        <result column="death_round" property="deathRound"/>
+        <result column="death_phase" property="deathPhase"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.fdu.werewolf.domain.GameRecord" useGeneratedKeys="true" keyProperty="recordId">
+        INSERT INTO t_game_record (room_id, record_status)
+        VALUES (#{roomId}, 'PLAYING')
+    </insert>
+
+    <select id="findById" resultMap="GameRecordMap">
+        SELECT * FROM t_game_record WHERE record_id = #{recordId}
+    </select>
+
+    <select id="findByRoomId" resultMap="GameRecordMap">
+        SELECT *
+        FROM t_game_record
+        WHERE room_id = #{roomId}
+        ORDER BY record_id DESC
+        LIMIT 1
+    </select>
+
+    <update id="updateResult">
+        UPDATE t_game_record
+        SET winner_camp = #{winnerCamp}, record_status = 'FINISHED', end_time = NOW()
+        WHERE record_id = #{recordId}
+    </update>
+
+    <insert id="insertRole" parameterType="com.fdu.werewolf.domain.Role" useGeneratedKeys="true" keyProperty="roleId">
+        INSERT INTO t_role (room_id, record_id, user_id, role_name, camp_name, role_description, alive)
+        VALUES (#{roomId}, #{recordId}, #{userId}, #{roleName}, #{campName}, #{roleDescription}, #{alive})
+    </insert>
+
+    <insert id="batchInsertRoles" useGeneratedKeys="true" keyProperty="roleId">
+        INSERT INTO t_role (room_id, record_id, user_id, role_name, camp_name, role_description, alive)
+        VALUES
+        <foreach collection="roles" item="role" separator=",">
+            (#{role.roomId}, #{role.recordId}, #{role.userId}, #{role.roleName}, #{role.campName}, #{role.roleDescription}, #{role.alive})
+        </foreach>
+    </insert>
+
+    <select id="findRoleByRecordAndUser" resultMap="RoleMap">
+        SELECT * FROM t_role WHERE record_id = #{recordId} AND user_id = #{userId}
+    </select>
+
+    <select id="findRolesByRecord" resultMap="RoleMap">
+        SELECT * FROM t_role WHERE record_id = #{recordId} ORDER BY role_id ASC
+    </select>
+
+    <update id="markRoleDead">
+        UPDATE t_role SET alive = 0 WHERE record_id = #{recordId} AND user_id = #{userId}
+    </update>
+
+    <insert id="insertPlayerStatus" parameterType="com.fdu.werewolf.domain.PlayerGameStatus" useGeneratedKeys="true" keyProperty="statusId">
+        INSERT INTO t_player_game_status (record_id, user_id, role_id, alive, win, death_round, death_phase)
+        VALUES (#{recordId}, #{userId}, #{roleId}, #{alive}, #{win}, #{deathRound}, #{deathPhase})
+    </insert>
+
+    <insert id="batchInsertPlayerStatuses" useGeneratedKeys="true" keyProperty="statusId">
+        INSERT INTO t_player_game_status (record_id, user_id, role_id, alive, win, death_round, death_phase)
+        VALUES
+        <foreach collection="statuses" item="status" separator=",">
+            (#{status.recordId}, #{status.userId}, #{status.roleId}, #{status.alive}, #{status.win}, #{status.deathRound}, #{status.deathPhase})
+        </foreach>
+    </insert>
+
+    <select id="findPlayerStatuses" resultMap="StatusMap">
+        SELECT * FROM t_player_game_status WHERE record_id = #{recordId} ORDER BY status_id ASC
+    </select>
+
+    <update id="markPlayerDead">
+        UPDATE t_player_game_status
+        SET alive = 0, death_round = #{deathRound}, death_phase = #{deathPhase}
+        WHERE record_id = #{recordId} AND user_id = #{userId}
+    </update>
+
+    <update id="updatePlayerWins">
+        UPDATE t_player_game_status pgs
+        JOIN t_role r ON r.role_id = pgs.role_id
+        SET pgs.win = CASE WHEN r.camp_name = #{winnerCamp} THEN 1 ELSE 0 END
+        WHERE pgs.record_id = #{recordId}
+    </update>
+
+    <sql id="RecordFilter">
+        <if test="filter != null">
+            <if test="filter.startDate != null">
+                AND gr.start_time &gt;= #{filter.startDate}
+            </if>
+            <if test="filter.endDate != null">
+                AND gr.start_time &lt; DATE_ADD(#{filter.endDate}, INTERVAL 1 DAY)
+            </if>
+            <if test="filter.roleName != null and filter.roleName != ''">
+                AND r.role_name = #{filter.roleName}
+            </if>
+            <if test="filter.campName != null and filter.campName != ''">
+                AND r.camp_name = #{filter.campName}
+            </if>
+            <if test="filter.roomStatus != null and filter.roomStatus != ''">
+                AND room.room_status = #{filter.roomStatus}
+            </if>
+        </if>
+    </sql>
+
+    <select id="queryRecordsWithFilter" resultType="com.fdu.werewolf.dto.GameRecordDTO">
+        SELECT gr.record_id AS recordId,
+               gr.room_id AS roomId,
+               room.room_name AS roomName,
+               room.room_code AS roomCode,
+               gr.winner_camp AS winnerCamp,
+               gr.record_status AS recordStatus,
+               gr.start_time AS startTime,
+               gr.end_time AS endTime
+        FROM t_player_game_status pgs
+        JOIN t_role r ON r.role_id = pgs.role_id
+        JOIN t_game_record gr ON gr.record_id = pgs.record_id
+        JOIN t_game_room room ON room.room_id = gr.room_id
+        WHERE pgs.user_id = #{userId}
+        <include refid="RecordFilter"/>
+        ORDER BY gr.start_time DESC
+        <if test="filter != null and filter.size != null">
+            LIMIT #{filter.size}
+            <if test="filter.page != null">
+                OFFSET #{filter.offset}
+            </if>
+        </if>
+    </select>
+
+    <select id="queryPersonalRoleStats" resultType="com.fdu.werewolf.dto.RoleWinRateDTO">
+        SELECT r.role_name AS roleName,
+               r.camp_name AS campName,
+               COUNT(*) AS totalGames,
+               SUM(CASE WHEN pgs.win = 1 THEN 1 ELSE 0 END) AS winGames,
+               ROUND(SUM(CASE WHEN pgs.win = 1 THEN 1 ELSE 0 END) / COUNT(*), 4) AS winRate
+        FROM t_player_game_status pgs
+        JOIN t_role r ON r.role_id = pgs.role_id
+        JOIN t_game_record gr ON gr.record_id = pgs.record_id
+        JOIN t_game_room room ON room.room_id = gr.room_id
+        WHERE pgs.user_id = #{userId} AND gr.record_status = 'FINISHED'
+        <include refid="RecordFilter"/>
+        GROUP BY r.role_name, r.camp_name
+        ORDER BY totalGames DESC, r.role_name ASC
+    </select>
+
+    <select id="countPersonalGames" resultType="int">
+        SELECT COUNT(*)
+        FROM t_player_game_status pgs
+        JOIN t_role r ON r.role_id = pgs.role_id
+        JOIN t_game_record gr ON gr.record_id = pgs.record_id
+        JOIN t_game_room room ON room.room_id = gr.room_id
+        WHERE pgs.user_id = #{userId} AND gr.record_status = 'FINISHED'
+        <include refid="RecordFilter"/>
+    </select>
+
+    <select id="countPersonalWins" resultType="int">
+        SELECT COUNT(*)
+        FROM t_player_game_status pgs
+        JOIN t_role r ON r.role_id = pgs.role_id
+        JOIN t_game_record gr ON gr.record_id = pgs.record_id
+        JOIN t_game_room room ON room.room_id = gr.room_id
+        WHERE pgs.user_id = #{userId} AND gr.record_status = 'FINISHED' AND pgs.win = 1
+        <include refid="RecordFilter"/>
+    </select>
+
+    <select id="countFinishedGames" resultType="int">
+        SELECT COUNT(*) FROM t_game_record WHERE record_status = 'FINISHED'
+    </select>
+
+    <select id="queryCampWinStats" resultType="com.fdu.werewolf.dto.CampWinRateDTO">
+        SELECT winner_camp AS campName,
+               COUNT(*) AS winGames,
+               ROUND(COUNT(*) / (SELECT GREATEST(COUNT(*), 1) FROM t_game_record WHERE record_status = 'FINISHED'), 4) AS winRate
+        FROM t_game_record
+        WHERE record_status = 'FINISHED' AND winner_camp IS NOT NULL
+        GROUP BY winner_camp
+        ORDER BY winGames DESC
+    </select>
+
+    <select id="queryGlobalRoleStats" resultType="com.fdu.werewolf.dto.RoleWinRateDTO">
+        SELECT r.role_name AS roleName,
+               r.camp_name AS campName,
+               COUNT(*) AS totalGames,
+               SUM(CASE WHEN pgs.win = 1 THEN 1 ELSE 0 END) AS winGames,
+               ROUND(SUM(CASE WHEN pgs.win = 1 THEN 1 ELSE 0 END) / COUNT(*), 4) AS winRate
+        FROM t_player_game_status pgs
+        JOIN t_role r ON r.role_id = pgs.role_id
+        JOIN t_game_record gr ON gr.record_id = pgs.record_id
+        WHERE gr.record_status = 'FINISHED'
+        GROUP BY r.role_name, r.camp_name
+        ORDER BY totalGames DESC, r.role_name ASC
+    </select>
+</mapper>

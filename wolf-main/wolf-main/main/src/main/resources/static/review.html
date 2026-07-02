@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>对局复盘 - 狼人杀对局信息系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar" data-nav></header>
+<main class="shell">
+    <div class="page-head">
+        <div>
+            <h1>对局复盘</h1>
+            <p id="recordMeta"></p>
+        </div>
+        <a id="backLink" href="/lobby.html">返回</a>
+    </div>
+    <section class="grid">
+        <div class="panel span-4">
+            <h2>角色结果</h2>
+            <div id="roles" class="list"></div>
+        </div>
+        <div class="panel span-8">
+            <h2>时间线</h2>
+            <div id="events" class="timeline"></div>
+        </div>
+    </section>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/review.js"></script>
+</body>
+</html>

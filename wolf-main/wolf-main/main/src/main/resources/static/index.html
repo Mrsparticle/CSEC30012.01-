@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 狼人杀对局信息系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main class="auth-layout">
+    <section class="auth-card">
+        <div class="auth-side">
+            <div>
+                <h1>狼人杀对局信息系统</h1>
+                <p>管理房间、角色分配、夜间行动、白天投票、复盘和战绩统计。</p>
+            </div>
+            <div class="meta">
+                <span class="tag">Spring Boot</span>
+                <span class="tag">MyBatis</span>
+                <span class="tag">MySQL</span>
+            </div>
+        </div>
+        <div class="auth-main">
+            <div class="tabs">
+                <button id="loginTab" class="active" type="button">登录</button>
+                <button id="registerTab" type="button">注册</button>
+            </div>
+            <form id="loginForm" class="stack">
+                <label>用户名
+                    <input name="username" autocomplete="username" required>
+                </label>
+                <label>密码
+                    <input name="password" type="password" autocomplete="current-password" required>
+                </label>
+                <button type="submit">登录</button>
+            </form>
+            <form id="registerForm" class="stack hidden">
+                <label>用户名
+                    <input name="username" autocomplete="username" minlength="3" required>
+                </label>
+                <label>昵称
+                    <input name="nickname" required>
+                </label>
+                <label>密码
+                    <input name="password" type="password" autocomplete="new-password" minlength="6" required>
+                </label>
+                <label>注册身份
+                    <select name="roleType">
+                        <option value="PLAYER">玩家</option>
+                        <option value="JUDGE">法官</option>
+                    </select>
+                </label>
+                <button type="submit">注册并登录</button>
+            </form>
+        </div>
+    </section>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/index.js"></script>
+</body>
+</html>

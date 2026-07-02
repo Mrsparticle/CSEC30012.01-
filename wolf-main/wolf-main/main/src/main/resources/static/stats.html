@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人战绩 - 狼人杀对局信息系统</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar" data-nav></header>
+<main class="shell">
+    <div class="page-head">
+        <div>
+            <h1>个人战绩</h1>
+            <p>统计本人历史对局、胜率和角色表现。</p>
+        </div>
+    </div>
+    <section class="grid">
+        <div class="panel span-12">
+            <form id="filterForm" class="form-grid">
+                <label>开始日期
+                    <input name="startDate" type="date">
+                </label>
+                <label>结束日期
+                    <input name="endDate" type="date">
+                </label>
+                <label>角色
+                    <input name="roleName" placeholder="例如 狼人">
+                </label>
+                <label>阵营
+                    <input name="campName" placeholder="例如 好人阵营">
+                </label>
+                <div class="actions">
+                    <button type="submit">筛选</button>
+                    <button id="resetBtn" class="secondary" type="button">重置</button>
+                </div>
+            </form>
+        </div>
+        <div class="span-12 summary" id="summary"></div>
+        <div class="panel span-5">
+            <h2>角色胜率</h2>
+            <div id="roleStats" class="list"></div>
+        </div>
+        <div class="panel span-7">
+            <h2>历史对局</h2>
+            <div id="records" class="list"></div>
+        </div>
+    </section>
+</main>
+<script src="/js/api.js"></script>
+<script src="/js/stats.js"></script>
+</body>
+</html>

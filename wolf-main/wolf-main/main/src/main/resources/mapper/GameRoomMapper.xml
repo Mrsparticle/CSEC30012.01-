@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fdu.werewolf.dao.GameRoomDAO">
+    <resultMap id="GameRoomMap" type="com.fdu.werewolf.domain.GameRoom">
+        <id column="room_id" property="roomId"/>
+        <result column="room_code" property="roomCode"/>
+        <result column="room_name" property="roomName"/>
+        <result column="max_players" property="maxPlayers"/>
+        <result column="current_players" property="currentPlayers"/>
+        <result column="room_status" property="roomStatus"/>
+        <result column="judge_id" property="judgeId"/>
+        <result column="template_id" property="templateId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <resultMap id="RoleTemplateMap" type="com.fdu.werewolf.domain.RoleTemplate">
+        <id column="template_id" property="templateId"/>
+        <result column="template_name" property="templateName"/>
+        <result column="player_count" property="playerCount"/>
+        <result column="role_config_json" property="roleConfigJson"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="is_public" property="isPublic"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <resultMap id="UserMap" type="com.fdu.werewolf.domain.User">
+        <id column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="password_hash" property="passwordHash"/>
+        <result column="nickname" property="nickname"/>
+        <result column="role_type" property="roleType"/>
+        <result column="account_status" property="accountStatus"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.fdu.werewolf.domain.GameRoom" useGeneratedKeys="true" keyProperty="roomId">
+        INSERT INTO t_game_room (room_code, room_name, max_players, current_players, room_status, judge_id, template_id)
+        VALUES (#{roomCode}, #{roomName}, #{maxPlayers}, #{currentPlayers}, #{roomStatus}, #{judgeId}, #{templateId})
+    </insert>
+
+    <select id="findByCode" resultMap="GameRoomMap">
+        SELECT * FROM t_game_room WHERE room_code = #{roomCode}
+    </select>
+
+    <select id="findByCodeForUpdate" resultMap="GameRoomMap">
+        SELECT * FROM t_game_room WHERE room_code = #{roomCode} FOR UPDATE
+    </select>
+
+    <select id="findById" resultMap="GameRoomMap">
+        SELECT * FROM t_game_room WHERE room_id = #{roomId}
+    </select>
+
+    <insert id="addMember">
+        INSERT IGNORE INTO t_room_player (room_id, user_id)
+        VALUES (#{roomId}, #{userId})
+    </insert>
+
+    <select id="findMembers" resultMap="UserMap">
+        SELECT u.*
+        FROM t_room_player rp
+        JOIN t_user u ON u.user_id = rp.user_id
+        WHERE rp.room_id = #{roomId}
+        ORDER BY rp.joined_at ASC
+    </select>
+
+    <select id="countMembers" resultType="int">
+        SELECT COUNT(*) FROM t_room_player WHERE room_id = #{roomId}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE t_game_room SET room_status = #{roomStatus} WHERE room_id = #{roomId}
+    </update>
+
+    <update id="updateCurrentPlayers">
+        UPDATE t_game_room SET current_players = #{currentPlayers} WHERE room_id = #{roomId}
+    </update>
+
+    <select id="listPublicWaiting" resultMap="GameRoomMap">
+        SELECT *
+        FROM t_game_room
+        WHERE room_status IN ('WAITING', 'FULL')
+        ORDER BY created_at DESC
+        LIMIT 100
+    </select>
+
+    <select id="listMyRooms" resultMap="GameRoomMap">
+        SELECT DISTINCT r.*
+        FROM t_game_room r
+        LEFT JOIN t_room_player rp ON rp.room_id = r.room_id
+        WHERE r.judge_id = #{userId} OR rp.user_id = #{userId}
+        ORDER BY r.created_at DESC
+        LIMIT 100
+    </select>
+
+    <select id="getTemplate" resultMap="RoleTemplateMap">
+        SELECT template_id, template_name, player_count, CAST(role_config_json AS CHAR) AS role_config_json,
+               created_by, is_public, created_at, updated_at
+        FROM t_role_template
+        WHERE template_id = #{templateId}
+    </select>
+
+    <select id="listTemplates" resultMap="RoleTemplateMap">
+        SELECT template_id, template_name, player_count, CAST(role_config_json AS CHAR) AS role_config_json,
+               created_by, is_public, created_at, updated_at
+        FROM t_role_template
+        WHERE is_public = 1 OR created_by = #{userId}
+        ORDER BY player_count ASC, template_id ASC
+    </select>
+
+    <insert id="insertTemplate" parameterType="com.fdu.werewolf.domain.RoleTemplate" useGeneratedKeys="true" keyProperty="templateId">
+        INSERT INTO t_role_template (template_name, player_count, role_config_json, created_by, is_public)
+        VALUES (#{templateName}, #{playerCount}, #{roleConfigJson}, #{createdBy}, #{isPublic})
+    </insert>
+
+    <update id="updateTemplate" parameterType="com.fdu.werewolf.domain.RoleTemplate">
+        UPDATE t_role_template
+        SET template_name = #{templateName},
+            player_count = #{playerCount},
+            role_config_json = #{roleConfigJson},
+            is_public = #{isPublic}
+        WHERE template_id = #{templateId}
+    </update>
+</mapper>
